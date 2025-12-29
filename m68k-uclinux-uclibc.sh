@@ -22,7 +22,7 @@ GCC_VERSION=15.2.0
 ELF2FLT_VERSION=2024.05
 GDB_VERSION=16.3
 UCLIBC_VERSION=0.9.33.2
-LINUX_VERSION=6.5
+LINUX_VERSION=6.18
 
 BINUTILS_URL=https://ftp.gnu.org/gnu/binutils/binutils-${BINUTILS_VERSION}.tar.xz
 GCC_URL=https://ftp.gnu.org/gnu/gcc/gcc-${GCC_VERSION}/gcc-${GCC_VERSION}.tar.xz
