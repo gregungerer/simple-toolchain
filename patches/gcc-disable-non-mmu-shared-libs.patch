@@ -1,0 +1,18 @@
+--- gcc-15.2.0.pass1/gcc/config/m68k/t-uclinux.org	2025-12-23 15:54:13.206231923 +1000
++++ gcc-15.2.0.pass1/gcc/config/m68k/t-uclinux	2025-12-23 15:55:31.574819455 +1000
+@@ -19,9 +19,12 @@
+ # Include multilibs for CPUs without an MMU or with FL_UCLINUX
+ M68K_MLIB_CPU += && (!match(FLAGS, "FL_MMU") || match(FLAGS, "FL_UCLINUX"))
+ 
+-# Add multilibs for execute-in-place and shared-library code.
+-M68K_MLIB_OPTIONS += msep-data/mid-shared-library
+-M68K_MLIB_DIRNAMES += msep-data mid-shared-library
++## Add multilibs for execute-in-place and shared-library code.
++#M68K_MLIB_OPTIONS += msep-data/mid-shared-library
++#M68K_MLIB_DIRNAMES += msep-data mid-shared-library
++# Shared libraries no longer supported.
++M68K_MLIB_OPTIONS += msep-data
++M68K_MLIB_DIRNAMES += msep-data
+ 
+ # This rule uses MULTILIB_MATCHES to generate a definition of
+ # SYSROOT_SUFFIX_SPEC.
