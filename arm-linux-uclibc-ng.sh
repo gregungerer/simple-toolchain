@@ -1,21 +1,20 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-2.0
 #
-# m68k-linux-uclibc.sh -- build standard multilibed toolchain
+# arm-linux-uclibc-ng.sh -- build standard multilibed toolchain
 #
-# (C) Copyright 2022-2025, Greg Ungerer (gerg@kernel.org)
+# (C) Copyright 2022-2026, Greg Ungerer (gerg@kernel.org)
 #
-# This script carries out a simple build of an m68k-linux toolchain for
-# the m68k (including ColdFire) architecture built around the uClibc-ng
-# C-library.
+# This script carries out a simple build of an arm-linux toolchain for
+# the ARM architecture built around the uClibc-ng C-library.
 #
 # This is designed to be a complete, basic and simple toolchain.
 # It builds the normal gcc and g++ tools and the full standard uClibc
 # C-library and C++ stdlib.
 #
 
-CPU=m68k
-TARGET=m68k-linux-uclibc
+CPU=arm
+TARGET=arm-linux-uclibceabi
 
 BINUTILS_VERSION=2.45.1
 GCC_VERSION=15.2.0
@@ -66,6 +65,22 @@ build_binutils()
 	cd ../
 }
 
+add_multilibs()
+{
+        ( echo "# Add multilib variations"
+        echo "MULTILIB_REQUIRED += marm/march=armv7-a/mfloat-abi=soft"
+        echo "MULTILIB_REQUIRED += marm/march=armv7-a+fp/mfloat-abi=hard"
+        echo "MULTILIB_REQUIRED += marm/march=armv7-a+fp/mfloat-abi=softfp"
+        echo "MULTILIB_REQUIRED += marm/march=armv7-a+simd/mfloat-abi=hard"
+        echo "MULTILIB_REQUIRED += marm/march=armv7-a+simd/mfloat-abi=softfp"
+        echo "MULTILIB_REQUIRED += marm/march=armv7ve+simd/mfloat-abi=hard"
+        echo "MULTILIB_REQUIRED += marm/march=armv7ve+simd/mfloat-abi=softfp"
+        echo "MULTILIB_REQUIRED += marm/march=armv8-a/mfloat-abi=soft"
+        echo "MULTILIB_REQUIRED += marm/march=armv8-a+simd/mfloat-abi=hard"
+        echo "MULTILIB_REQUIRED += marm/march=armv8-a+simd/mfloat-abi=softfp"
+        ) >> gcc/config/arm/t-multilib
+}
+
 build_gcc_pass1()
 {
 	echo "BUILD: building gcc-${GCC_VERSION} PASS 1"
@@ -75,7 +90,7 @@ build_gcc_pass1()
 	mv gcc-${GCC_VERSION} gcc-${GCC_VERSION}.pass1
 	cd gcc-${GCC_VERSION}.pass1
 
-	patch -p1 < ../patches/gcc-enable-coldfire.patch
+	add_multilibs
 	patch -p1 -R < ../patches/gcc-Use-__builtin_trap-for-abort-if-inhibit_libc.patch
 
 	contrib/download_prerequisites
@@ -84,6 +99,7 @@ build_gcc_pass1()
 	../configure --target=${TARGET} \
 		--prefix=${TOOLCHAIN} \
 		--enable-multilib \
+		--with-multilib-list=aprofile \
 		--disable-shared \
 		--disable-libssp \
 		--disable-threads \
@@ -122,14 +138,16 @@ build_uClibc()
 	MULTILIB_FLAGS=$2
 	FPU=$3
 
+	BUILDDIR=$(echo uClibc-ng-${UCLIBC_NG_VERSION}.${MULTILIB_DIR} | tr '/' '+')
+
 	echo "BUILD: building uClibc-${UCLIBC_NG_VERSION} ($MULTILIB_DIR/$MULTILIB_FLAGS/$FPU)"
 	fetch_file ${UCLIBC_NG_URL}
 
 	tar xvJf downloads/uClibc-ng-${UCLIBC_NG_VERSION}.tar.xz
-	mv uClibc-ng-${UCLIBC_NG_VERSION} uClibc-ng-${UCLIBC_NG_VERSION}.${MULTILIB_DIR}
+	mv uClibc-ng-${UCLIBC_NG_VERSION} ${BUILDDIR}
 
-	cp configs/uClibc-ng-${UCLIBC_NG_VERSION}-${CPU}.config uClibc-ng-${UCLIBC_NG_VERSION}.${MULTILIB_DIR}/.config
-	cd uClibc-ng-${UCLIBC_NG_VERSION}.${MULTILIB_DIR}
+	cp configs/uClibc-ng-${UCLIBC_NG_VERSION}-${CPU}.config ${BUILDDIR}/.config
+	cd ${BUILDDIR}
 
 	TOOLCHAIN_ESCAPED=$(echo ${TOOLCHAIN}/${TARGET} | sed 's/\//\\\//g')
 	MULTILIB_DIR_ESCAPED=$(echo ${MULTILIB_DIR} | sed 's/\//\\\//g')
@@ -145,8 +163,6 @@ build_uClibc()
 
 	make oldconfig CROSS=${TARGET}- TARGET_ARCH=${CPU} < /dev/null
 	make -j${NCPU} install CROSS=${TARGET}- TARGET_ARCH=${CPU} || exit 1
-	ln ${TOOLCHAIN}/${TARGET}/lib/crt1.o ${TOOLCHAIN}/${TARGET}/lib/Scrt1.o
-
 	cd ../
 }
 
@@ -159,7 +175,7 @@ build_gcc_pass2()
 	mv gcc-${GCC_VERSION} gcc-${GCC_VERSION}.pass2
 	cd gcc-${GCC_VERSION}.pass2
 
-	patch -p1 < ../patches/gcc-enable-coldfire.patch
+	add_multilibs
 	patch -p1 -R < ../patches/gcc-Use-__builtin_trap-for-abort-if-inhibit_libc.patch
 
 	contrib/download_prerequisites
@@ -217,18 +233,40 @@ then
 fi
 if [ "$#" != 0 ]
 then
-	echo "usage: m68k-linux-uclibc.sh [clean]"
+	echo "usage: arm-linux-uclibc-ng.sh [clean]"
 	exit 1
 fi
 
 build_binutils
 build_gcc_pass1
 build_linux_headers
-build_uClibc m68040 "-m68040" yes
-build_uClibc m68060 "-m68060" yes
-build_uClibc m5475 "-mcpu=5475" no
-build_uClibc m54455 "-mcpu=54455" no
 build_uClibc "" "" yes
+build_uClibc arm/v5te/hard "-marm -march=armv5te+fp -mfloat-abi=hard" yes
+build_uClibc arm/v5te/softfp "-marm -march=armv5te+fp -mfloat-abi=soft" no
+build_uClibc arm/v7-a/nofp "-marm -march=armv7-a -mfloat-abi=soft" no
+build_uClibc arm/v7-a+fp/softfp "-marm -march=armv7-a+fp -mfloat-abi=soft" no
+build_uClibc arm/v7-a+fp/hard "-marm -march=armv7-a+fp -mfloat-abi=hard" yes
+build_uClibc arm/v7-a+simd/softfp "-marm -march=armv7-a+simd -mfloat-abi=soft" no
+build_uClibc arm/v7-a+simd/hard "-marm -march=armv7-a+simd -mfloat-abi=hard" yes
+build_uClibc arm/v7ve+simd/softfp "-marm -march=armv7ve+simd -mfloat-abi=soft" no
+build_uClibc arm/v7ve+simd/hard "-marm -march=armv7ve+simd -mfloat-abi=hard" yes
+build_uClibc arm/v8-a/nofp "-marm -march=armv8-a -mfloat-abi=soft" no
+build_uClibc arm/v8-a+simd/softfp "-marm -march=armv8-a+simd -mfloat-abi=soft" n0
+build_uClibc arm/v8-a+simd/hard "-marm -march=armv8-a+simd -mfloat-abi=hard" yes
+build_uClibc thumb/nofp "-mthumb -mfloat-abi=soft" no
+
+build_uClibc thumb/v7-r+fp.sp/softfp "-mthumb -march=armv7-r+fp.sp -mfloat-abi=soft" no
+build_uClibc thumb/v7-r+fp.sp/hard "-mthumb -march=armv7-r+fp.sp -mfloat-abi=hard" yes
+build_uClibc thumb/v7-a/nofp "-mthumb -march=armv7-a -mfloat-abi=soft" no
+build_uClibc thumb/v7-a+fp/softfp "-mthumb -march=armv7-a+fp -mfloat-abi=soft" no
+build_uClibc thumb/v7-a+fp/hard "-mthumb -march=armv7-a+fp -mfloat-abi=hard" yes
+build_uClibc thumb/v7-a+simd/softfp "-mthumb -march=armv7-a+simd -mfloat-abi=soft" no
+build_uClibc thumb/v7-a+simd/hard "-mthumb -march=armv7-a+simd -mfloat-abi=hard" yes
+build_uClibc thumb/v7ve+simd/softfp "-mthumb -march=armv7ve+simd -mfloat-abi=soft" no
+build_uClibc thumb/v7ve+simd/hard "-mthumb -march=armv7ve+simd -mfloat-abi=hard" yes
+build_uClibc thumb/v8-a/nofp "-mthumb -march=armv8-a -mfloat-abi=soft" no
+build_uClibc thumb/v8-a+simd/softfp "-mthumb -march=armv8-a+simd -mfloat-abi=soft" no
+build_uClibc thumb/v8-a+simd/hard "-mthumb -march=armv8-a+simd -mfloat-abi=hard" yes
 build_gcc_pass2
 build_gdb
 build_package

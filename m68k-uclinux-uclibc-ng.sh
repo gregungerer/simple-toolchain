@@ -1,9 +1,9 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-2.0
 #
-# m68k-uclinux-uclibc.sh -- build standard multilibed toolchain
+# m68k-uclinux-uclibc-ng.sh -- build standard multilibed toolchain
 #
-# (C) Copyright 2022-2025, Greg Ungerer (gerg@kernel.org)
+# (C) Copyright 2022-2026, Greg Ungerer (gerg@kernel.org)
 #
 # This script carries out a simple build of an m68k-uclinux toolchain for
 # the m68k (including ColdFire) architecture built around the uClibc-ng
@@ -269,7 +269,7 @@ then
 fi
 if [ "$#" != 0 ]
 then
-	echo "usage: m68k-uclinux-uclibc.sh [clean]"
+	echo "usage: m68k-uclinux-uclibc-ng.sh [clean]"
 	exit 1
 fi
 
