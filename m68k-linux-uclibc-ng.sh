@@ -197,7 +197,7 @@ build_package()
 	strip ${TOOLCHAIN}/${TARGET}/bin/*
 
 	cd ${ROOTDIR}/toolchain
-	tar cvJf ../${TARGET}-${DATE}.tar.xz *
+	tar cvJf ../${TARGET}-ng-${DATE}.tar.xz *
 	cd ../
 }
 
