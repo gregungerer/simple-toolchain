@@ -238,7 +238,7 @@ build_package()
 	strip ${TOOLCHAIN}/${TARGET}/bin/*
 
 	cd ${ROOTDIR}/toolchain
-	tar cvJf ../${TARGET}-${DATE}.tar.xz *
+	tar cvJf ../${TARGET}-uclibc-${DATE}.tar.xz *
 	cd ../
 }
 
