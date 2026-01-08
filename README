@@ -1,0 +1,20 @@
+Simple-Toolchain
+----------------
+
+Simple-Toolchain is a set of scripts for building multilibed cross toolchains
+for embedded architectures. There is a number of cross toolchain generators
+out there, but this one is specifically targeted at building multilibed
+toolchains. The idea is that the single toolchain binaries can be used to
+compile for any of the usual sub-architectures of the CPU architecture family.
+
+Take for example the m68k uclinux (non-MMU) architecture. The standard
+toolchain build only caters for the original 68000 variant. But it is very
+common to want to build ColdFire based systems with this target type. When
+enabled that also means multilibed variants for 51qe, 5206, 5208, 5307,
+5407 and 54455. So the build script for m68k-uclinux will build the full
+suite of libc and libstdc++ libraries required  for all multilib variants.
+
+For the most part these scripts are stand alone. Though they do require
+a couple of configs (for uClibc for example) and some need some patching.
+But otherwise they are designed to be very simple and easy to understand.
+
