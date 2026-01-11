@@ -1,0 +1,50 @@
+From 8705fd76ce4ab8739ba2393b74e5b4a9456df780 Mon Sep 17 00:00:00 2001
+From: Greg Ungerer <gerg@kernel.org>
+Date: Sun, 11 Jan 2026 21:31:30 +1000
+Subject: [PATCH] arm: ldso: fix startup for pure thumb (no arm)
+
+Some ARM target architectures are pure thumb only, and do not support
+ARM instructions at all. At least one code path through the ARM shared
+library start up when in thumb only mode tries to initialize using a
+couple of ARM instructions. This fails to compile. One example target
+is "-mthumb -march=armv7+fp -mfloat-abi=soft". This is one of the
+default target builds when compiling gcc multi-libed.
+
+Modify the start up code to conditionally use ARM instructions - only if
+the target actually supports ARM instructions. This code path obviously
+does not need to attempt to start thumb mode, since it can must already
+be in thumb mode.
+
+Signed-off-by: Greg Ungerer <gerg@kernel.org>
+---
+ ldso/ldso/arm/dl-startup.h | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/ldso/ldso/arm/dl-startup.h b/ldso/ldso/arm/dl-startup.h
+index d00e7b053..8960ee5e3 100644
+--- a/ldso/ldso/arm/dl-startup.h
++++ b/ldso/ldso/arm/dl-startup.h
+@@ -133,6 +133,7 @@ __asm__(
+ #else
+ __asm__(
+     "	.text\n"
++#if defined(__ARM_ARCH_ISA_ARM)
+     "	.arm\n"
+     "	.globl	_start\n"
+     "	.type	_start,%function\n"
+@@ -148,6 +149,12 @@ __asm__(
+     "	.thumb_func\n"
+     "	.type	__dl_thumb_start,%function\n"
+ 	"__dl_thumb_start:\n"
++#else
++    "	.globl	_start\n"
++    "	.type	_start,%function\n"
++    "	.thumb_func\n"
++	"_start:\n"
++#endif
+ 	"	@ at start time, all the args are on the stack\n"
+ 	"	mov	r0, sp\n"
+ 	"	bl	_dl_start\n"
+-- 
+2.52.0
+

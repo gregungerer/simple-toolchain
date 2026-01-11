@@ -67,18 +67,18 @@ build_binutils()
 
 add_multilibs()
 {
-        ( echo "# Add multilib variations"
-        echo "MULTILIB_REQUIRED += marm/march=armv7-a/mfloat-abi=soft"
-        echo "MULTILIB_REQUIRED += marm/march=armv7-a+fp/mfloat-abi=hard"
-        echo "MULTILIB_REQUIRED += marm/march=armv7-a+fp/mfloat-abi=softfp"
-        echo "MULTILIB_REQUIRED += marm/march=armv7-a+simd/mfloat-abi=hard"
-        echo "MULTILIB_REQUIRED += marm/march=armv7-a+simd/mfloat-abi=softfp"
-        echo "MULTILIB_REQUIRED += marm/march=armv7ve+simd/mfloat-abi=hard"
-        echo "MULTILIB_REQUIRED += marm/march=armv7ve+simd/mfloat-abi=softfp"
-        echo "MULTILIB_REQUIRED += marm/march=armv8-a/mfloat-abi=soft"
-        echo "MULTILIB_REQUIRED += marm/march=armv8-a+simd/mfloat-abi=hard"
-        echo "MULTILIB_REQUIRED += marm/march=armv8-a+simd/mfloat-abi=softfp"
-        ) >> gcc/config/arm/t-multilib
+	( echo "# Add multilib variations for arm v7 and v8 a-profiles"
+	  echo "MULTILIB_REQUIRED += marm/march=armv7-a/mfloat-abi=soft"
+	  echo "MULTILIB_REQUIRED += marm/march=armv7-a+fp/mfloat-abi=hard"
+	  echo "MULTILIB_REQUIRED += marm/march=armv7-a+fp/mfloat-abi=softfp"
+	  echo "MULTILIB_REQUIRED += marm/march=armv7-a+simd/mfloat-abi=hard"
+	  echo "MULTILIB_REQUIRED += marm/march=armv7-a+simd/mfloat-abi=softfp"
+	  echo "MULTILIB_REQUIRED += marm/march=armv7ve+simd/mfloat-abi=hard"
+	  echo "MULTILIB_REQUIRED += marm/march=armv7ve+simd/mfloat-abi=softfp"
+	  echo "MULTILIB_REQUIRED += marm/march=armv8-a/mfloat-abi=soft"
+	  echo "MULTILIB_REQUIRED += marm/march=armv8-a+simd/mfloat-abi=hard"
+	  echo "MULTILIB_REQUIRED += marm/march=armv8-a+simd/mfloat-abi=softfp"
+	) >> gcc/config/arm/t-multilib
 }
 
 build_gcc_pass1()
@@ -149,6 +149,8 @@ build_uClibc()
 	cp configs/uClibc-ng-${UCLIBC_NG_VERSION}-${CPU}.config ${BUILDDIR}/.config
 	cd ${BUILDDIR}
 
+	patch -p1 < ../patches/uClibc-ng-fix-thumb-start.patch
+
 	TOOLCHAIN_ESCAPED=$(echo ${TOOLCHAIN}/${TARGET} | sed 's/\//\\\//g')
 	MULTILIB_DIR_ESCAPED=$(echo ${MULTILIB_DIR} | sed 's/\//\\\//g')
 
@@ -184,6 +186,7 @@ build_gcc_pass2()
 	../configure --target=${TARGET} \
 		--prefix=${TOOLCHAIN} \
 		--enable-multilib \
+		--with-multilib-list=aprofile \
 		--disable-libsanitizer \
 		--with-system-zlib \
 		--enable-languages=c,c++
@@ -251,10 +254,12 @@ build_uClibc arm/v7-a+simd/hard "-marm -march=armv7-a+simd -mfloat-abi=hard" yes
 build_uClibc arm/v7ve+simd/softfp "-marm -march=armv7ve+simd -mfloat-abi=soft" no
 build_uClibc arm/v7ve+simd/hard "-marm -march=armv7ve+simd -mfloat-abi=hard" yes
 build_uClibc arm/v8-a/nofp "-marm -march=armv8-a -mfloat-abi=soft" no
-build_uClibc arm/v8-a+simd/softfp "-marm -march=armv8-a+simd -mfloat-abi=soft" n0
+build_uClibc arm/v8-a+simd/softfp "-marm -march=armv8-a+simd -mfloat-abi=soft" no
 build_uClibc arm/v8-a+simd/hard "-marm -march=armv8-a+simd -mfloat-abi=hard" yes
 build_uClibc thumb/nofp "-mthumb -mfloat-abi=soft" no
-
+build_uClibc thumb/v7/nofp "-mthumb -march=armv7 -mfloat-abi=soft" no
+build_uClibc thumb/v7+fp/softfp "-mthumb -march=armv7+fp -mfloat-abi=soft" no
+build_uClibc thumb/v7+fp/hard "-mthumb -march=armv7+fp -mfloat-abi=hard" yes
 build_uClibc thumb/v7-r+fp.sp/softfp "-mthumb -march=armv7-r+fp.sp -mfloat-abi=soft" no
 build_uClibc thumb/v7-r+fp.sp/hard "-mthumb -march=armv7-r+fp.sp -mfloat-abi=hard" yes
 build_uClibc thumb/v7-a/nofp "-mthumb -march=armv7-a -mfloat-abi=soft" no
