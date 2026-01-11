@@ -67,17 +67,17 @@ build_binutils()
 
 add_multilibs()
 {
-	( echo "# Add multilib variations"
-	echo "MULTILIB_REQUIRED += marm/march=armv7-a/mfloat-abi=soft"
-	echo "MULTILIB_REQUIRED += marm/march=armv7-a+fp/mfloat-abi=hard"
-	echo "MULTILIB_REQUIRED += marm/march=armv7-a+fp/mfloat-abi=softfp"
-	echo "MULTILIB_REQUIRED += marm/march=armv7-a+simd/mfloat-abi=hard"
-	echo "MULTILIB_REQUIRED += marm/march=armv7-a+simd/mfloat-abi=softfp"
-	echo "MULTILIB_REQUIRED += marm/march=armv7ve+simd/mfloat-abi=hard"
-	echo "MULTILIB_REQUIRED += marm/march=armv7ve+simd/mfloat-abi=softfp"
-	echo "MULTILIB_REQUIRED += marm/march=armv8-a/mfloat-abi=soft"
-	echo "MULTILIB_REQUIRED += marm/march=armv8-a+simd/mfloat-abi=hard"
-	echo "MULTILIB_REQUIRED += marm/march=armv8-a+simd/mfloat-abi=softfp"
+	( echo "# Add multilib variations for arm v7 and v8 a-profiles"
+	  echo "MULTILIB_REQUIRED += marm/march=armv7-a/mfloat-abi=soft"
+	  echo "MULTILIB_REQUIRED += marm/march=armv7-a+fp/mfloat-abi=hard"
+	  echo "MULTILIB_REQUIRED += marm/march=armv7-a+fp/mfloat-abi=softfp"
+	  echo "MULTILIB_REQUIRED += marm/march=armv7-a+simd/mfloat-abi=hard"
+	  echo "MULTILIB_REQUIRED += marm/march=armv7-a+simd/mfloat-abi=softfp"
+	  echo "MULTILIB_REQUIRED += marm/march=armv7ve+simd/mfloat-abi=hard"
+	  echo "MULTILIB_REQUIRED += marm/march=armv7ve+simd/mfloat-abi=softfp"
+	  echo "MULTILIB_REQUIRED += marm/march=armv8-a/mfloat-abi=soft"
+	  echo "MULTILIB_REQUIRED += marm/march=armv8-a+simd/mfloat-abi=hard"
+	  echo "MULTILIB_REQUIRED += marm/march=armv8-a+simd/mfloat-abi=softfp"
 	) >> gcc/config/arm/t-multilib
 }
 
